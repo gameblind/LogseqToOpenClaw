@@ -1,0 +1,13 @@
+{
+  "id": "logseq-openclaw-channel",
+  "title": "Logseq OpenClaw Channel",
+  "description": "Use Logseq as an OpenClaw channel and memory surface.",
+  "author": "Logseq OpenClaw Channel",
+  "version": "0.1.0",
+  "main": "dist/index.html",
+  "logseq": {
+    "id": "logseq-openclaw-channel",
+    "title": "Logseq OpenClaw Channel"
+  },
+  "effect": true
+}

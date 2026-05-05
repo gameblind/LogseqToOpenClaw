@@ -1,0 +1,24 @@
+{
+  "name": "logseq-openclaw-channel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Logseq channel client and gateway for OpenClaw.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm --workspace @logseq-openclaw-channel/shared run build && npm --workspace @logseq-openclaw-channel/gateway run build && npm --workspace @logseq-openclaw-channel/openclaw-bridge-client run build && npm --workspace @openclaw/logseq run build && npm run package:openclaw-plugin && npm --workspace @logseq-openclaw-channel/logseq-plugin run build",
+    "build:openclaw-plugin": "npm --workspace @openclaw/logseq run build && npm run package:openclaw-plugin",
+    "dev:gateway": "npm --workspace @logseq-openclaw-channel/gateway run dev",
+    "dev:plugin": "npm --workspace @logseq-openclaw-channel/logseq-plugin run dev",
+    "dev:openclaw": "npm --workspace @logseq-openclaw-channel/openclaw-bridge-client run dev",
+    "package:openclaw-plugin": "node scripts/package-openclaw-plugin.mjs",
+    "start:gateway": "npm --workspace @logseq-openclaw-channel/gateway run start",
+    "start:openclaw": "npm --workspace @logseq-openclaw-channel/openclaw-bridge-client run start",
+    "typecheck": "npm --workspace @logseq-openclaw-channel/shared run typecheck && npm --workspace @logseq-openclaw-channel/gateway run typecheck && npm --workspace @logseq-openclaw-channel/openclaw-bridge-client run typecheck && npm --workspace @openclaw/logseq run typecheck && npm --workspace @logseq-openclaw-channel/logseq-plugin run typecheck"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

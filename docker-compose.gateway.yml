@@ -1,0 +1,14 @@
+services:
+  logseq-openclaw-gateway:
+    image: ${DOCKER_IMAGE:-logseq-openclaw-gateway:latest}
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    container_name: logseq-openclaw-gateway
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8791
+      BRIDGE_TOKEN: ${BRIDGE_TOKEN:-change-me}
+    ports:
+      - "8791:8791"

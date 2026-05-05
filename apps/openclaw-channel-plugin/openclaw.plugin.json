@@ -1,0 +1,30 @@
+{
+  "id": "logseq",
+  "name": "Logseq",
+  "description": "Logseq channel and tools over a NAS WebSocket bridge.",
+  "channels": ["logseq"],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  },
+  "uiHints": {
+    "gatewayUrl": {
+      "label": "Bridge WebSocket URL",
+      "placeholder": "ws://nas.local:8791/logseq-bridge"
+    },
+    "token": {
+      "label": "Bridge Token",
+      "sensitive": true
+    },
+    "clientId": {
+      "label": "Client ID",
+      "placeholder": "openclaw-main"
+    },
+    "openClawBaseUrl": {
+      "label": "Local my-agent API",
+      "advanced": true,
+      "placeholder": "http://127.0.0.1:5005"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "@logseq-openclaw-channel/logseq-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "title": "Logseq OpenClaw Channel",
+  "description": "Use Logseq as an OpenClaw channel and memory surface.",
+  "author": "Logseq OpenClaw Channel",
+  "effect": true,
+  "main": "dist/index.html",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3002",
+    "build": "tsc && vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@logseq-openclaw-channel/shared": "0.1.0",
+    "@logseq/libs": "^0.0.14"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.5",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10"
+  },
+  "logseq": {
+    "id": "logseq-openclaw-channel",
+    "title": "Logseq OpenClaw Channel"
+  }
+}
