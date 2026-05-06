@@ -133,6 +133,14 @@ function extractText(value: unknown): string {
   );
 }
 
+function inferAssetType(url: string): "image" | "audio" | "video" | "file" {
+  const normalized = url.split("?")[0]?.toLowerCase() || "";
+  if (/\.(png|jpe?g|webp|gif|bmp|svg)$/.test(normalized)) return "image";
+  if (/\.(mp4|mov|webm|m4v)$/.test(normalized)) return "video";
+  if (/\.(mp3|wav|m4a|aac|flac|ogg)$/.test(normalized)) return "audio";
+  return "image";
+}
+
 async function postJson(url: string, body: unknown): Promise<unknown> {
   const response = await fetch(url, {
     method: "POST",
@@ -409,7 +417,7 @@ class LogseqBridge {
     this.sendResponse(envelope, {
       success: true,
       reply: replies.join("\n\n") || "",
-      assets: mediaUrls.map((url) => ({ type: "file", url })),
+      assets: mediaUrls.map((url) => ({ type: inferAssetType(url), url })),
     });
   }
 
@@ -452,7 +460,7 @@ function resolveLogseqAccount(cfg: OpenClawConfig, accountId = DEFAULT_ACCOUNT_I
     agentId: merged.agentId || process.env.OPENCLAW_AGENT_ID || "1",
     openClawBaseUrl: merged.openClawBaseUrl || process.env.OPENCLAW_BASE_URL || "",
     thinking: merged.thinking || "medium",
-    requestTimeoutMs: merged.requestTimeoutMs || 30000,
+    requestTimeoutMs: merged.requestTimeoutMs || 180000,
   };
 }
 

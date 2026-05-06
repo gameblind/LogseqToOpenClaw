@@ -30,7 +30,8 @@ Then configure OpenClaw:
       "enabled": true,
       "gatewayUrl": "ws://100.114.36.71:8791/logseq-bridge",
       "token": "test-token",
-      "clientId": "openclaw-main"
+      "clientId": "openclaw-main",
+      "requestTimeoutMs": 180000
     }
   }
 }

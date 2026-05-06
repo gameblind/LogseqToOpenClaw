@@ -37,7 +37,7 @@ const DEFAULTS: PluginSettings = {
   thinking: "medium",
   includePageContext: true,
   pageContextLimit: 24000,
-  requestTimeoutMs: 30000
+  requestTimeoutMs: 180000
 };
 
 let bridgeClient: BridgeClient | null = null;
@@ -160,7 +160,7 @@ async function registerSettings(): Promise<void> {
       type: "number",
       default: DEFAULTS.requestTimeoutMs,
       title: "Request Timeout",
-      description: "等待 OpenClaw 响应的超时时间，单位毫秒。"
+      description: "等待 OpenClaw 响应的超时时间，单位毫秒。图片生成建议 180000 或更高。"
     }
   ]);
 }
