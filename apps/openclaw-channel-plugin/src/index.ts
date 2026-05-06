@@ -141,6 +141,84 @@ function inferAssetType(url: string): "image" | "audio" | "video" | "file" {
   return "image";
 }
 
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+}
+
+function jsonForPrompt(value: unknown): string {
+  try {
+    return JSON.stringify(value, null, 2);
+  } catch {
+    return String(value);
+  }
+}
+
+function formatAssetsForPrompt(assets: unknown): string {
+  if (!Array.isArray(assets) || assets.length === 0) return "";
+  return assets
+    .map((asset, index) => {
+      const record = asRecord(asset);
+      const target = record.url || record.path || "";
+      const type = record.type || "file";
+      const name = record.name || record.title || `asset-${index + 1}`;
+      return `${index + 1}. [${String(type)}] ${String(name)} - ${String(target)}`;
+    })
+    .join("\n");
+}
+
+function buildLogseqAgentBody(payload: Record<string, unknown>): string {
+  const context = asRecord(payload.context);
+  const metadata = asRecord(payload.metadata);
+  const outputContract = asRecord(metadata.outputContract);
+  const message = String(payload.message || "");
+  const intent = String(payload.intent || "chat");
+  const mode = String(payload.mode || "agent");
+  const pageName = typeof context.pageName === "string" ? context.pageName : "";
+  const blockUuid = typeof context.blockUuid === "string" ? context.blockUuid : "";
+  const pageContent = typeof context.pageContent === "string" ? context.pageContent : "";
+  const blockContent = typeof context.blockContent === "string" ? context.blockContent : "";
+  const selectedText = typeof context.selectedText === "string" ? context.selectedText : "";
+  const assetText = formatAssetsForPrompt(context.assets);
+
+  return [
+    `[Logseq Channel Request]
+You are serving Logseq as an OpenClaw channel. Complete the requested task and return content that Logseq can write back cleanly.
+Use available logseq_* tools when you need to search, read, append, or write notes.
+For normal chat, Markdown is fine. For media, diagrams, nested blocks, or note writes, follow the response contract exactly.`,
+    `[Command]
+command: ${String(metadata.command || "unknown")}
+title: ${String(metadata.title || "")}
+task: ${String(metadata.task || "agent.chat")}
+category: ${String(metadata.category || "chat")}
+intent: ${intent}
+mode: ${mode}
+providerHint: ${String(metadata.providerHint || "")}`,
+    Array.isArray(metadata.instructions) && metadata.instructions.length
+      ? `[Command Instructions]\n${(metadata.instructions as unknown[]).map((item) => `- ${String(item)}`).join("\n")}`
+      : "",
+    Object.keys(outputContract).length
+      ? `[Response Contract]
+${jsonForPrompt(outputContract)}`
+      : "",
+    `[User Message]\n${message || "(empty)"}`,
+    selectedText ? `[Selected Text]\n${selectedText}` : "",
+    blockContent ? `[Current Logseq Block Tree]\n${blockContent}` : "",
+    pageContent ? `[Current Logseq Page Context]\n${pageContent}` : "",
+    assetText
+      ? `[Logseq Assets]
+${assetText}
+Some paths may be local to the Logseq client. If you cannot fetch them directly, say so and ask for an accessible URL or use another OpenClaw channel upload.`
+      : "",
+    pageName || blockUuid
+      ? `[Logseq Target]
+page: ${pageName || "(unknown)"}
+blockUuid: ${blockUuid || "(unknown)"}`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
 async function postJson(url: string, body: unknown): Promise<unknown> {
   const response = await fetch(url, {
     method: "POST",
@@ -320,6 +398,7 @@ class LogseqBridge {
 
     const payload = envelope.payload as Record<string, unknown>;
     const message = String(payload.message || "");
+    const body = buildLogseqAgentBody(payload);
     const agentId = String(payload.agentId || this.config.agentId || "1");
     const thinking = String(payload.thinking || this.config.thinking || "medium");
 
@@ -327,7 +406,7 @@ class LogseqBridge {
       const raw = await postJson(`${trimSlash(baseUrl)}/api/agent`, {
         agentId,
         thinking,
-        message,
+        message: body || message,
       });
       this.sendResponse(envelope, {
         success: true,
@@ -352,16 +431,7 @@ class LogseqBridge {
     const workspaceId = String(payload.workspaceId || "logseq");
     const conversationId = String(payload.conversationId || `${workspaceId}/${userId}`);
     const pageName = typeof context.pageName === "string" ? context.pageName : "";
-    const pageContent = typeof context.pageContent === "string" ? context.pageContent : "";
-    const selectedText = typeof context.selectedText === "string" ? context.selectedText : "";
-
-    const body = [
-      message,
-      selectedText ? `\n[Selected Text]\n${selectedText}` : "",
-      pageContent ? `\n[Logseq Page Context]\n${pageContent}` : "",
-    ]
-      .filter(Boolean)
-      .join("\n");
+    const body = buildLogseqAgentBody(payload) || message;
 
     const ctxPayload = this.api.runtime.channel.reply.finalizeInboundContext({
       Body: body,

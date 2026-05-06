@@ -1,4 +1,5 @@
 export interface LogseqAsset {
+  type?: "image" | "audio" | "video" | "file";
   name?: string;
   path?: string;
   url?: string;
@@ -9,9 +10,39 @@ export interface LogseqContext {
   graphName?: string;
   pageName?: string;
   blockUuid?: string;
+  blockContent?: string;
   pageContent?: string;
   selectedText?: string;
   assets?: LogseqAsset[];
+}
+
+export interface LogseqResponseContract {
+  version: "logseq-openclaw-response/v1";
+  expected:
+    | "markdown"
+    | "logseq-blocks"
+    | "mermaid"
+    | "vegalite"
+    | "diagram"
+    | "image"
+    | "audio"
+    | "video"
+    | "file"
+    | "action";
+  description: string;
+  rules: string[];
+  jsonShape: Record<string, unknown>;
+}
+
+export interface LogseqCommandMetadata {
+  command: string;
+  legacyCommand?: boolean;
+  title?: string;
+  task: string;
+  category: string;
+  providerHint?: string;
+  instructions?: string[];
+  outputContract: LogseqResponseContract;
 }
 
 export interface LogseqChannelMessage {
@@ -25,7 +56,7 @@ export interface LogseqChannelMessage {
   thinking?: "low" | "medium" | "high" | "xhigh";
   intent?: "chat" | "page" | "save" | "task";
   context: LogseqContext;
-  metadata?: Record<string, unknown>;
+  metadata?: LogseqCommandMetadata | Record<string, unknown>;
 }
 
 export interface LogseqBlock {
@@ -56,6 +87,17 @@ export type LogseqAction =
       type: "insert_block";
       content: string;
       parentBlockUuid?: string;
+    }
+  | {
+      type: "insert_sibling";
+      content: string;
+      blockUuid?: string;
+      before?: boolean;
+    }
+  | {
+      type: "replace_block";
+      content: string;
+      blockUuid?: string;
     };
 
 export interface LogseqChannelResponse {
